@@ -427,6 +427,25 @@ gating, the opaque window) and `tools/android_build.py`'s (the two guest
 images, LTO), both woven through the main project's code; and the 32-bit
 port itself, in files the main project seldom edits.
 
+## 2026-12-02: the main project reads compressed animations through memcpy
+
+The sync's merge of build-435 (152 commits) conflicted in
+`source/models/model_animations.c`: the main project's a28d2a2c fixed the
+same 32-bit ARM unaligned reads as the fork, on the same line, its own way
+(`animation_real`, `animation_vector2d`, `animation_point3d`: memcpy). The
+merge takes the main project's text there and in all of
+`animation_get_keyframe_translation`, which the main project now covers
+whole, so the fork's `animation_unaligned_*` types remain only where it
+reads what the main project does not (the uncompressed frame data, the
+overlays and aiming screens, `quaternion_decompress_8byte`). Its
+`render_objects.c` fix (the unset shadow radius) touched no line of the
+fork's.
+
+The main project tests a 32-bit ARM build now. When a later release covers
+more of what the fork changed for 32-bit ARM, take the main project's text
+in the merge and drop the fork's version: every line left the same as the
+main project's is one that cannot conflict.
+
 ## 2026-11-15: the fork's own front page
 
 Pull requests 18 and 19. The repository's front page is
