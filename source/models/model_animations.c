@@ -154,6 +154,37 @@ symbols in this file:
 #include "models/model_definitions.h"
 #include "objects/objects.h"
 
+#include <string.h>
+
+/* port: a compressed animation's keyframes and defaults are a byte stream in
+its tag's data, where a float can sit at an address that is a multiple of 2
+but not of 4. x86 and AArch64 load it there; 32-bit ARM faults on its
+floating-point loads and multiple-register copies. So these are read through
+memcpy. */
+static real animation_real(real const *source)
+{
+	real value;
+
+	memcpy(&value, source, sizeof(value));
+	return value;
+}
+
+static real_vector2d animation_vector2d(real_vector2d const *source)
+{
+	real_vector2d value;
+
+	memcpy(&value, source, sizeof(value));
+	return value;
+}
+
+static real_point3d animation_point3d(real_point3d const *source)
+{
+	real_point3d value;
+
+	memcpy(&value, source, sizeof(value));
+	return value;
+}
+
 /* ---------- constants */
 
 enum
@@ -683,10 +714,10 @@ void animation_frame_get_xy_translation(
 {
 	if (animation->frame_info_type == 1)
 	{
-		*translation = *(real_vector2d const *)animation_get_frame_info(
+		*translation = animation_vector2d((real_vector2d const *)animation_get_frame_info(
 			animation,
 			frame_index,
-			sizeof(struct animation_frame_info_dx_dy));
+			sizeof(struct animation_frame_info_dx_dy)));
 	}
 	else
 	{
@@ -957,7 +988,7 @@ void animation_get_node_orientations(
 					1,
 					sizeof(real_point3d)))
 				{
-					orientation->translation = *((animation_unaligned_point3d *)(data+header->default_translations_offset)+node_index);
+					orientation->translation = animation_point3d((real_point3d *)(data+header->default_translations_offset)+node_index);
 				}
 				else
 				{
@@ -2305,7 +2336,7 @@ static void animation_get_keyframe_translation(
 {
 	byte *data = tag_data_get_pointer(&animation->data, animation->compressed_data_offset, 0);
 	struct compressed_animation_header const *header = (struct compressed_animation_header const *)data;
-	animation_unaligned_point3d const *default_translations;
+	real_point3d const *default_translations;
 	unsigned long node_header;
 	short first_keyframe_index;
 	short keyframe_count;
@@ -2321,7 +2352,7 @@ static void animation_get_keyframe_translation(
 		*translation = *global_origin3d;
 		return;
 	}
-	default_translations = (animation_unaligned_point3d const *)(data+header->default_translations_offset);
+	default_translations = (real_point3d const *)(data+header->default_translations_offset);
 	node_header = ((unsigned long const *)(data+header->translation_node_headers_offset))[adjusted_node_index];
 	first_keyframe_index = (short)(node_header>>COMPRESSED_ANIMATION_NODE_HEADER_KEYFRAME_COUNT_BITS);
 	keyframe_count = (short)(node_header&(FLAG(COMPRESSED_ANIMATION_NODE_HEADER_KEYFRAME_COUNT_BITS)-1));
@@ -2349,15 +2380,15 @@ static void animation_get_keyframe_translation(
 
 	if (keyframe_count==0)
 	{
-		*translation = default_translations[node_index];
+		*translation = animation_point3d(&default_translations[node_index]);
 	}
 	else
 	{
-		animation_unaligned_point3d const *keyframe_translations = (animation_unaligned_point3d const *)(data+header->translation_keyframes_offset)+first_keyframe_index;
+		real_point3d const *keyframe_translations = (real_point3d const *)(data+header->translation_keyframes_offset)+first_keyframe_index;
 		word const *keyframe_frame_indices = (word const *)(data+header->translation_keyframe_frame_indices_offset)+first_keyframe_index;
 		short frame_index = (short)fast_ftol(floor(real_frame_index));
-		animation_unaligned_point3d const *this_keyframe;
-		animation_unaligned_point3d const *next_keyframe;
+		real_point3d const *this_keyframe;
+		real_point3d const *next_keyframe;
 		short this_keyframe_frame_index;
 		short next_keyframe_frame_index;
 
@@ -2374,7 +2405,7 @@ static void animation_get_keyframe_translation(
 		frame) holds the last one */
 		if (frame_index>keyframe_frame_indices[keyframe_count-1])
 		{
-			*translation = keyframe_translations[keyframe_count-1];
+			*translation = animation_point3d(&keyframe_translations[keyframe_count-1]);
 			return;
 		}
 
@@ -2409,7 +2440,7 @@ static void animation_get_keyframe_translation(
 
 		if (real_frame_index==(real)this_keyframe_frame_index)
 		{
-			*translation = *this_keyframe;
+			*translation = animation_point3d(this_keyframe);
 		}
 		else
 		{
@@ -2424,7 +2455,12 @@ static void animation_get_keyframe_translation(
 				1584,
 				real_frame_index< (real)next_keyframe_frame_index);
 
-			points_interpolate(this_keyframe, next_keyframe, fraction, translation);
+			{
+				real_point3d this_point = animation_point3d(this_keyframe);
+				real_point3d next_point = animation_point3d(next_keyframe);
+
+				points_interpolate(&this_point, &next_point, fraction, translation);
+			}
 		}
 	}
 
@@ -2483,7 +2519,7 @@ static void animation_get_keyframe_scale(
 
 	if (keyframe_count==0)
 	{
-		*scale = default_scales[adjusted_node_index];
+		*scale = animation_real(&default_scales[adjusted_node_index]);
 	}
 	else
 	{
@@ -2508,23 +2544,23 @@ static void animation_get_keyframe_scale(
 		frame) holds the last one */
 		if (frame_index>keyframe_frame_indices[keyframe_count-1])
 		{
-			*scale = keyframe_scales[keyframe_count-1];
+			*scale = animation_real(&keyframe_scales[keyframe_count-1]);
 			return;
 		}
 
 		if (frame_index<keyframe_frame_indices[0])
 		{
 			this_keyframe_frame_index = 0;
-			this_keyframe_scale = default_scales[adjusted_node_index];
+			this_keyframe_scale = animation_real(&default_scales[adjusted_node_index]);
 			next_keyframe_frame_index = keyframe_frame_indices[0];
-			next_keyframe_scale = keyframe_scales[0];
+			next_keyframe_scale = animation_real(&keyframe_scales[0]);
 		}
 		else if (frame_index==keyframe_frame_indices[keyframe_count-1])
 		{
 			this_keyframe_frame_index = keyframe_frame_indices[keyframe_count-1];
-			this_keyframe_scale = keyframe_scales[keyframe_count-1];
+			this_keyframe_scale = animation_real(&keyframe_scales[keyframe_count-1]);
 			next_keyframe_frame_index = this_keyframe_frame_index+1;
-			next_keyframe_scale = default_scales[adjusted_node_index];
+			next_keyframe_scale = animation_real(&default_scales[adjusted_node_index]);
 		}
 		else
 		{
@@ -2536,9 +2572,9 @@ static void animation_get_keyframe_scale(
 				keyframe_index>=0 && keyframe_index<keyframe_count-1);
 
 			this_keyframe_frame_index = keyframe_frame_indices[keyframe_index];
-			this_keyframe_scale = keyframe_scales[keyframe_index];
+			this_keyframe_scale = animation_real(&keyframe_scales[keyframe_index]);
 			next_keyframe_frame_index = keyframe_frame_indices[keyframe_index+1];
-			next_keyframe_scale = keyframe_scales[keyframe_index+1];
+			next_keyframe_scale = animation_real(&keyframe_scales[keyframe_index+1]);
 		}
 
 		if (real_frame_index==(real)this_keyframe_frame_index)
