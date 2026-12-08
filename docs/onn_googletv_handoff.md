@@ -450,6 +450,11 @@ The sync could not merge build-486 or build-500. Merged build-500 by hand:
 - `tools/android_build.py`: the main project's `GAME_FLAGS`, with the
   fork's LTO and guest flags; the talking timer's voice pack and its notice
   staged once for all ABIs, beside `brokers.txt`.
+- `gl.h` (merged cleanly, then failed to build): the main project lists
+  `glDeleteProgram` among the GLES functions now, so the fork's
+  `GL_ANDROID_FUNCTIONS` keeps only the three program-binary functions.
+  When the main project adds a GL function the fork also lists, drop the
+  fork's.
 
 Known before this merge too: `tools/test_android_ce_texture_cache.py` and
 `tools/test_android_frame_fences.py` fail here (their stand-ins have the
