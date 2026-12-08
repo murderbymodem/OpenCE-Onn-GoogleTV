@@ -427,6 +427,35 @@ gating, the opaque window) and `tools/android_build.py`'s (the two guest
 images, LTO), both woven through the main project's code; and the 32-bit
 port itself, in files the main project seldom edits.
 
+## 2026-12-08: build-500 (deferred shaders, map preloading)
+
+The sync could not merge build-486 or build-500. Merged build-500 by hand:
+
+- `host_syscall.c`: the main project now answers `clock_gettime` from
+  bionic's vDSO, as the fork did; its code is taken, with the fork's
+  `GUEST_SYS_*` names, and `clock_getres` calls `clock_getres` (the number
+  is the guest's, not this host's, so `syscall(number)` cannot be used).
+- `d3d8_gl.c`: the main project compiles shaders when a program first needs
+  them (`shader_compiled`), shares a program between pairs of the same GLSL,
+  and loads each map's cached programs as it loads. The cache block is
+  `HALO_PROGRAM_CACHE` again (so the Android app keeps its cache) and the
+  fork's link timing stays; the map preloading
+  (`program_cache_preload_shared`, `program_cache_map_loaded`) stays
+  desktop-only, as the main project has it, since the Android guests'
+  runtimes have no `SDL_GlobDirectory` or SDL counters. A box's programs
+  still load from the cache at their first draw. Turning the preloading on
+  for the boxes would need those in `guest/runtime`, and testing on a box.
+- `xbox_textures.c`: the fork's upload timing around the main project's new
+  opaque check.
+- `tools/android_build.py`: the main project's `GAME_FLAGS`, with the
+  fork's LTO and guest flags; the talking timer's voice pack and its notice
+  staged once for all ABIs, beside `brokers.txt`.
+
+Known before this merge too: `tools/test_android_ce_texture_cache.py` and
+`tools/test_android_frame_fences.py` fail here (their stand-ins have the
+main project's one-argument `xgpu_statistics_texture_upload`, and no
+`<time.h>` for the fork's timing). The workflow does not run them.
+
 ## 2026-12-02: the main project reads compressed animations through memcpy
 
 The sync's merge of build-435 (152 commits) conflicted in

@@ -407,11 +407,20 @@ long long host_syscall(long long number, long long a, long long b, long long c,
 		return guest_readv((int)a, (uint64_t)b, (int)c, d, 1);
 
 	case GUEST_SYS_clock_gettime:
+	{
+		/* bionic's clock_gettime reads the vDSO, without entering the kernel */
+		struct timespec value;
+		long result = clock_gettime((clockid_t)a, &value);
+
+		if (result == 0)
+			timespec_out((uint64_t)b, &value);
+		return result_of(result);
+	}
 	case GUEST_SYS_clock_getres:
 	{
 		struct timespec value;
-		long result = number == GUEST_SYS_clock_gettime ? clock_gettime((clockid_t)a, &value) :
-			clock_getres((clockid_t)a, &value);
+		/* port: number is the guest's (GUEST_SYS_*), not this host's */
+		long result = clock_getres((clockid_t)a, &value);
 
 		if (result == 0)
 			timespec_out((uint64_t)b, &value);
