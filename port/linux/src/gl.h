@@ -150,8 +150,7 @@ context has the extension, never required (gl_functions.c). On ES 3.0 and
 #define GL_ANDROID_FUNCTIONS(X) \
 	X(glProgramParameteri) \
 	X(glGetProgramBinary) \
-	X(glProgramBinary) \
-	X(glDeleteProgram)
+	X(glProgramBinary)
 /* ANDROID_GL_FUNCTIONS_END */
 #else
 #define GL_FUNCTIONS(X) \
@@ -418,7 +417,6 @@ pointers, sees the declarations without these aliases */
 #define glProgramParameteri halo_glProgramParameteri
 #define glGetProgramBinary halo_glGetProgramBinary
 #define glProgramBinary halo_glProgramBinary
-#define glDeleteProgram halo_glDeleteProgram
 #endif
 #else
 #define glGetString halo_glGetString
