@@ -427,6 +427,28 @@ gating, the opaque window) and `tools/android_build.py`'s (the two guest
 images, LTO), both woven through the main project's code; and the 32-bit
 port itself, in files the main project seldom edits.
 
+## 2026-12-14: build-567 (the updater's release names, background links)
+
+The sync could not merge build-567. Merged by hand:
+
+- `Updater.java`: the main project now reads the release's title as well
+  as its tag (`Release`), and names it in the dialogs. Its code is taken,
+  with the fork's three hooks (`HALO_UPDATE_REPOSITORY`,
+  `HALO_RELEASE_ASSET_PREFIX`), and one more: a title that is the fork's
+  players' number (`534`, `534.1`) is shown as "OpenCE 534", matching
+  "You are running OpenCE " + `VERSION_NAME`. Without it the boxes would
+  read "OpenCE build 53401".
+- `build.gradle`: the main project's `versionName` now reads
+  `HALO_BUILD_VERSION` (its release workflow's version, which its
+  `linux_build.py` also puts in the game); the fork's line, which reads
+  `HALO_VERSION_NAME` from the fork's workflow, is kept.
+- `d3d8_gl.c`: the main project checks a link in `program_finish_link`, and
+  can leave a shadow program's link to finish later (`pending`, desktop
+  only). `program_finish_link` is `HALO_PROGRAM_CACHE`, as the cache it
+  stores to, and the fork's link timing now ends after it.
+- `sdl_platform.c`: the main project's Windows IME hint, with the fork's
+  `HALO_ANDROID_GUEST` (either guest) in place of `HALO_ARM64_GUEST`.
+
 ## 2026-12-08: build-500 (deferred shaders, map preloading)
 
 The sync could not merge build-486 or build-500. Merged build-500 by hand:
@@ -450,6 +472,11 @@ The sync could not merge build-486 or build-500. Merged build-500 by hand:
 - `tools/android_build.py`: the main project's `GAME_FLAGS`, with the
   fork's LTO and guest flags; the talking timer's voice pack and its notice
   staged once for all ABIs, beside `brokers.txt`.
+- `gl.h` (merged cleanly, then failed to build): the main project lists
+  `glDeleteProgram` among the GLES functions now, so the fork's
+  `GL_ANDROID_FUNCTIONS` keeps only the three program-binary functions.
+  When the main project adds a GL function the fork also lists, drop the
+  fork's.
 
 Known before this merge too: `tools/test_android_ce_texture_cache.py` and
 `tools/test_android_frame_fences.py` fail here (their stand-ins have the
