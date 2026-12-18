@@ -68,7 +68,7 @@ void host_fatal(const char *format, ...)
 	vsnprintf(message, sizeof(message), format, arguments);
 	va_end(arguments);
 	__android_log_write(ANDROID_LOG_FATAL, "halo", message);
-	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Halo", message, NULL);
+	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "OpenCE", message, NULL);
 	_exit(1);
 }
 
@@ -327,7 +327,7 @@ static uint32_t make_boot(const struct environment *environment)
 
 	if (!memory)
 		host_fatal("cannot allocate the guest's environment");
-	strcpy(strings, "halo");
+	strcpy(strings, "opence");
 	argv[0] = (uint32_t)(uintptr_t)strings;
 	argv[1] = 0;
 	strings += strlen(strings) + 1;
@@ -461,7 +461,7 @@ static void *game_main(void *unused)
 		image = SDL_LoadFile("halo_guest_armv7.elf", &image_size);
 	host_logf(HOST_LOG_INFO, "guest image: %s", host_guest_image_name);
 #else
-	image = SDL_LoadFile("halo_guest.elf", &image_size);
+	image = SDL_LoadFile("opence_guest.elf", &image_size);
 #endif
 	if (!image)
 		host_fatal("cannot read the game image from the APK: %s", SDL_GetError());
@@ -530,7 +530,7 @@ int main(int argc, char *argv[])
 {
 	(void)argc;
 	(void)argv;
-	host_logf(HOST_LOG_INFO, "Halo for Android starting");
+	host_logf(HOST_LOG_INFO, "OpenCE for Android starting");
 	host_install_signal_handlers();
 	if (host_native_thread_create(game_main, NULL, MAIN_STACK_SIZE) != 0)
 		host_fatal("cannot start the game thread");
