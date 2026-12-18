@@ -4,13 +4,13 @@ The Android port (port/android/README.md) runs the game as ILP32 AArch64
 code - 32-bit pointers, as the game's data formats require - inside an
 ordinary 64-bit Android app. This graph builds
 
-- the guest image, build/android/halo_guest.elf: the game sources, the
+- the guest image, build/android/opence_guest.elf: the game sources, the
   platform layer shared with the Linux port (port/linux/src) and the guest
   runtime (port/android/guest) with a subset of musl as its C library, all
   compiled by clang for arm64_32-apple-watchos, converted to ELF assembly
   (tools/android_asm_convert.py), assembled for AArch64 and linked at a fixed
   address below 4 GB;
-- the host library, build/android/jniLibs/arm64-v8a/libmain.so, with the
+- the host library, build/android/opence/jniLibs/arm64-v8a/libopence.so, with the
   Android NDK: the loader and the services the guest calls, over SDL3;
 - SDL3 itself, with the NDK's CMake toolchain file;
 
@@ -164,7 +164,7 @@ ANDROID_ABIS: Dict[str, Dict[str, Any]] = {
     "arm64-v8a": {
         "prefix": "android",
         "build": BUILD,
-        "image": "halo_guest.elf",
+        "image": "opence_guest.elf",
         "host_triple": "aarch64-linux-android",
         "abi_flags": GUEST_ABI_FLAGS,
         "compile": _arm64_compile,
@@ -395,16 +395,16 @@ def generate_android_build(n: Writer, sln: Any) -> None:
             staged += _generate_abi(n, sln, abi, ndk, toolchain, sysroot_include, config, guest)
     # internet play's MQTT brokers, in the APK: the app writes them beside
     # config.toml (port/android/host/host_main.c)
-    staged_brokers = BUILD / "assets" / "brokers.txt"
+    staged_brokers = BUILD / "opence" / "assets" / "brokers.txt"
     n.rule(name="android_stage", command="cp $in $out", description="ANDROID STAGE $out")
     n.build(outputs=staged_brokers, rule="android_stage", inputs=Path("port/assets/network/brokers.txt"))
     staged.append(staged_brokers)
     # MCC's texture decoder's notice in the APK as well as the release archive
-    staged_bcdec_license = BUILD / "assets" / "bcdec-LICENSE.txt"
+    staged_bcdec_license = BUILD / "opence" / "assets" / "bcdec-LICENSE.txt"
     n.build(outputs=staged_bcdec_license, rule="android_stage", inputs=Path("port/third_party/bcdec/LICENSE"))
     staged.append(staged_bcdec_license)
-    staged.append(talking_timer_pack.build(n, "android", BUILD / "assets"))
-    timer_notice = BUILD / "assets" / "talking-timer-voice-LICENSE.txt"
+    staged.append(talking_timer_pack.build(n, "android", BUILD / "opence" / "assets"))
+    timer_notice = BUILD / "opence" / "assets" / "talking-timer-voice-LICENSE.txt"
     n.build(outputs=timer_notice, rule="android_stage", inputs=talking_timer_pack.NOTICE)
     staged.append(timer_notice)
     n.build(outputs="android", rule="phony", inputs=staged)
@@ -453,9 +453,9 @@ def _generate_abi(n: Writer, sln: Any, abi: str, ndk: Path, toolchain: Path, sys
     image = root / spec["image"]
     sdl_build = root / "sdl3-build"
     libsdl = sdl_build / "libSDL3.so"
-    jni_dir = BUILD / "jniLibs" / abi
-    libmain = jni_dir / "libmain.so"
-    assets_dir = BUILD / "assets"
+    jni_dir = BUILD / "opence" / "jniLibs" / abi
+    libopence = jni_dir / "libopence.so"
+    assets_dir = BUILD / "opence" / "assets"
     python = "$python"
 
     n.comment(f"Android build for {abi}")
@@ -826,7 +826,7 @@ def _generate_abi(n: Writer, sln: Any, abi: str, ndk: Path, toolchain: Path, sys
                  + " -Wl,-z,max-page-size=16384 -Wl,--no-undefined"),
         description="ANDROID HOST LINK $out",
     )
-    n.build(outputs=libmain, rule=f"{p}_host_link", inputs=host_objects, implicit=[libsdl])
+    n.build(outputs=libopence, rule=f"{p}_host_link", inputs=host_objects, implicit=[libsdl])
 
     # ---------- staging for Gradle
 
@@ -835,4 +835,4 @@ def _generate_abi(n: Writer, sln: Any, abi: str, ndk: Path, toolchain: Path, sys
     n.rule(name=f"{p}_copy", command="cp $in $out", description="ANDROID STAGE $out")
     n.build(outputs=staged_sdl, rule=f"{p}_copy", inputs=libsdl)
     n.build(outputs=staged_image, rule=f"{p}_copy", inputs=image)
-    return [libmain, staged_sdl, staged_image]
+    return [libopence, staged_sdl, staged_image]

@@ -34,7 +34,7 @@ struct host_guest_image host_image;
 #ifdef __arm__
 const char *host_guest_image_name = "halo_guest_armv7.elf";
 #else
-const char *host_guest_image_name = "halo_guest.elf";
+const char *host_guest_image_name = "opence_guest.elf";
 #endif
 
 static void missing_import(void)

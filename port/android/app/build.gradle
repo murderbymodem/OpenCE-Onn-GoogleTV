@@ -3,7 +3,8 @@ plugins {
 }
 
 // build/android in the repository root, where `ninja android` stages the
-// native libraries (jniLibs) and the guest image (assets)
+// native libraries and the guest image under opence/ so incremental
+// builds cannot package the old libmain.so and halo_guest.elf as well
 def staged = new File(rootDir, "../../build/android")
 
 // a build of main knows its number (tools/ci_build.py), which names its
@@ -31,7 +32,7 @@ def signingKey = System.getenv("HALO_ANDROID_KEYSTORE")
 // Gradle takes those `ninja android` staged a host library for
 def haloAbisProperty = project.findProperty("halo.abis")
 def haloAbis = haloAbisProperty ? haloAbisProperty.toString().split(",").collect { it.trim() } :
-    ["arm64-v8a", "armeabi-v7a"].findAll { new File(staged, "jniLibs/" + it + "/libmain.so").isFile() }
+    ["arm64-v8a", "armeabi-v7a"].findAll { new File(staged, "opence/jniLibs/" + it + "/libopence.so").isFile() }
 if (!haloAbis) {
     haloAbis = ["arm64-v8a"]
 }
@@ -61,8 +62,8 @@ android {
     sourceSets {
         main {
             java.srcDirs += new File(staged, "third_party/SDL3/android-project/app/src/main/java")
-            jniLibs.srcDirs = [new File(staged, "jniLibs")]
-            assets.srcDirs = [new File(staged, "assets")]
+            jniLibs.srcDirs = [new File(staged, "opence/jniLibs")]
+            assets.srcDirs = [new File(staged, "opence/assets")]
         }
     }
 

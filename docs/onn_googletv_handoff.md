@@ -427,6 +427,30 @@ gating, the opaque window) and `tools/android_build.py`'s (the two guest
 images, LTO), both woven through the main project's code; and the 32-bit
 port itself, in files the main project seldom edits.
 
+## 2026-12-18: build-616 (libopence.so, opence_guest.elf)
+
+The sync could not merge build-616. Its d16b99f1 renames the Android app's
+files: the host library `libmain.so` is `libopence.so` (the Java side loads
+`opence`), the arm64 guest image `halo_guest.elf` is `opence_guest.elf`,
+Gradle takes them from `build/android/opence/jniLibs` and
+`build/android/opence/assets`, and the app's name is "OpenCE". Merged by
+hand:
+
+- `tools/android_build.py`: the fork's per-ABI build makes `libopence.so`
+  under `opence/jniLibs/<abi>`, and stages its images and the shared assets
+  (brokers, notices, the voice pack) under `opence/assets`; the arm64
+  image is `opence_guest.elf`.
+- The 32-bit images keep their names (`halo_guest_armv7.elf`,
+  `halo_guest_armv8.elf`): the workflow checks the APK for them, and these
+  notes name them for symbolizing.
+- `host_main.c`, `host_memory.c`, `host_loader.c`: the fork's choice of
+  image, with `opence_guest.elf` for arm64.
+- `stack_walk_windows.c`: the main project's comment, with the fork's
+  32-bit guest in its condition.
+- Outside the conflicts: `build.gradle`'s ABI detection looks for
+  `opence/jniLibs/<abi>/libopence.so`, and the workflow's "Check the apps"
+  step for `lib/armeabi-v7a/libopence.so`.
+
 ## 2026-12-14: build-567 (the updater's release names, background links)
 
 The sync could not merge build-567. Merged by hand:
