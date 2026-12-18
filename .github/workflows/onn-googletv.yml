@@ -478,10 +478,20 @@ jobs:
           key: ccache-onn-googletv-${{ github.sha }}
           restore-keys: ccache-onn-googletv-
 
+      # musl and SDL3 as android_build.py pins them: the cache's key is the
+      # pins, not the whole file, which nearly every merge of the main
+      # project's changes. A new key downloads them again on armeabi-v7a
+      # (a branch's cache is its own), and musl.libc.org is not always
+      # there (the 616 release's first build). The SDL patch is reapplied
+      # over a cached tree (fetch_third_party).
+      - name: The Android third-party pins
+        id: third_party
+        run: echo "pins=$(grep -E '^(MUSL_VERSION|MUSL_SHA256|SDL_TAG|SDL_COMMIT) = ' tools/android_build.py | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@v5
         with:
           path: build/android/third_party
-          key: android-third-party-${{ hashFiles('tools/android_build.py', 'port/android/patches/**') }}
+          key: android-third-party-${{ steps.third_party.outputs.pins }}-${{ hashFiles('port/android/patches/**') }}
 
       - uses: actions/cache@v5
         with:
