@@ -517,7 +517,7 @@ jobs:
 
       - name: Check the apps
         run: |
-          for apk in dist/halo-android-release/app-release.apk dist/halo-android-debug/app-debug.apk; do
+          for apk in dist/halo-android-release/OpenCE.apk dist/halo-android-debug/OpenCE.apk; do
             unzip -l "$apk" | grep -q "lib/armeabi-v7a/libopence.so"
             unzip -l "$apk" | grep -q "assets/halo_guest_armv7.elf"
             unzip -l "$apk" | grep -q "assets/halo_guest_armv8.elf"

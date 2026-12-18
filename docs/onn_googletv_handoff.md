@@ -449,7 +449,10 @@ hand:
   32-bit guest in its condition.
 - Outside the conflicts: `build.gradle`'s ABI detection looks for
   `opence/jniLibs/<abi>/libopence.so`, and the workflow's "Check the apps"
-  step for `lib/armeabi-v7a/libopence.so`.
+  step for `lib/armeabi-v7a/libopence.so` in `OpenCE.apk` (`ci_build.py`
+  now names the APK it collects into `dist/halo-android-<config>/` so, in
+  place of `app-release.apk`; the sign step's `dist/*/*.apk` and the
+  updater, which takes any `.apk` in the zip, need no change).
 
 ## 2026-12-14: build-567 (the updater's release names, background links)
 
