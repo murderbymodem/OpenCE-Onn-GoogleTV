@@ -3545,6 +3545,9 @@ static void gl_initialize(void)
 #ifdef HALO_ARM32_GUEST
 	guest_gl_profile_on = config_boolean("debug.gl_profile");
 #endif
+#ifndef HALO_GLES
+	modern_shadows_set_renderer((const char *)glGetString(GL_VENDOR), (const char *)glGetString(GL_RENDERER));
+#endif
 #ifdef HALO_PROGRAM_CACHE
 	program_cache_initialize();
 #endif
