@@ -427,6 +427,22 @@ gating, the opaque window) and `tools/android_build.py`'s (the two guest
 images, LTO), both woven through the main project's code; and the 32-bit
 port itself, in files the main project seldom edits.
 
+## 2026-12-20: build-633, and the third-party cache's key
+
+The 616 release's first build failed: musl.libc.org did not answer, and
+the workflow's cache of `build/android/third_party` missed, because its key
+hashed all of `tools/android_build.py`, which nearly every merge changes
+(a branch's cache is its own, so a branch build's cache does not reach
+`armeabi-v7a`). The key is now the file's four pins (`MUSL_VERSION`,
+`MUSL_SHA256`, `SDL_TAG`, `SDL_COMMIT`) and the SDL patch. build-633 also
+fetches musl from mirrors when musl.libc.org is down. If the main project
+renames those pins, the key falls back to the patch alone: update the
+workflow's grep.
+
+build-633's one conflict was in `gl_initialize`: the main project's
+`modern_shadows_set_renderer` (desktop only) beside the fork's
+`debug.gl_profile` and the cache's `HALO_PROGRAM_CACHE` gate.
+
 ## 2026-12-18: build-616 (libopence.so, opence_guest.elf)
 
 The sync could not merge build-616. Its d16b99f1 renames the Android app's
