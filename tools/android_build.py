@@ -146,13 +146,14 @@ ARMV7_GUEST_ABI_FLAGS = [
 # among them): the image the 32-bit app starts where the processor says it is
 # ARMv8 (port/android/host/host_main.c), the ARMv7 one elsewhere. The compiler
 # then divides with the processor's instruction and rounds with VRINT, where
-# ARMv7 code calls a routine (rint, floorf, __divsi3: some 900 places), and
-# orders the code for the Cortex-A55. Every one of those is exact, so both
+# ARMv7 code calls a routine (rint, floorf, __divsi3: some 900 places). (No
+# -mtune: clang ignores it for 32-bit ARM, and -mcpu=cortex-a55 would let it
+# use instructions that ARMv8.0 processors lack.) Every one of those is exact, so both
 # images compute the same results (and never a fused multiply-add).
 ARMV8_GUEST_ABI_FLAGS = [
     "-march=armv8-a" if flag == "-march=armv7-a" else "-mfpu=neon-fp-armv8" if flag == "-mfpu=neon" else flag
     for flag in ARMV7_GUEST_ABI_FLAGS
-] + ["-mtune=cortex-a55"]
+]
 
 
 def _arm64_compile(launcher: str, python: str) -> str:
