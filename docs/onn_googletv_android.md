@@ -39,7 +39,7 @@ have other defaults, or are its own:
 | --- | --- | --- |
 | `display.vsync`, `display.max_fps` | `false` and `30` (elsewhere `true` and `0`) | The TV boxes draw a network game at 30 to 55 frames a second, and a steady 30 (the game's tick rate), paced by `max_fps`, plays better than the display's rate with dips. Android composites every frame, so vsync off does not tear. |
 | `display.object_shadows` | `false` (elsewhere `true`) | The objects' shadows on the ground. Each one takes several changes of render target, which on a tiled GPU (a Mali-G310) cost about 130 us of the CPU each, some 7 ms of a frame with a game's players in view. |
-| `display.shader_cache` | `true` (`false` in the 64-bit app) | The GPU programs the game links are kept in `shader_cache/` in the save root and loaded from there the next time, instead of linked again (50-90 ms each on a Mali-G310: a stalled frame the first time an effect is drawn in a run). The file is the driver's own: a system update starts another. `debug.gpu_stats` logs how many came from it. |
+| `display.shader_cache` | `true` (`false` in the 64-bit app) | The GPU programs the game links are kept in `shader_cache/` in the save root and loaded from there the next time, instead of linked again (50-90 ms each on a Mali-G310: a stalled frame the first time an effect is drawn in a run). The file is the driver's own: a system update starts another. Each map also has a list of the programs it drew with, which are loaded with the map from its second game on; a map without one starts with the programs that two or more other maps share. The log says how many, and how long it took (`shader cache: N of ...'s programs loaded`); `debug.gpu_stats` logs how many came from the cache. |
 | `audio.hrtf` | `false` (elsewhere `true`) | The Xbox's directional filters for 3D sounds are about 40% of the mixer's work on a Cortex-A55; with many sounds playing the mixer then takes most of a core, and the game waits for it. 3D sounds are still panned and attenuated. `audio.resampler` should be `xbox` (the default) or `linear`: `sinc`, the default of older versions that an old `config.toml` keeps, is a quarter of the mixer's work there. |
 | `input.quick_turn_rate` | `400.0` (elsewhere `0.0`, off) | Degrees a second the view turns while a gamepad's turn button (a back paddle) is held: what the look stick held over does at a high sensitivity, so that its own sensitivity can stay low for aiming. 720 at most; `0` turns the buttons off. The stun and the aim's magnetism slow it as they slow the stick's; it is the player's own input, as a mouse's turn is. |
 | `input.quick_turn_left`, `input.quick_turn_right` | `""` | The buttons that turn, separated by commas: `paddle1` to `paddle4` (SDL's: the right and left upper paddles, then the lower), `misc1`, or `buttonN`, the gamepad's Nth button as its driver numbers them. Empty: SDL's paddles, and in the Android app Android's BUTTON_Z (left, `button18`) and BUTTON_C (right, `button17`), which the 8BitDo Ultimate 2 sends for its paddles over Bluetooth. With the turn on, the log names each unnamed button the first time it is pressed (`gamepad: button17 pressed`). |
@@ -80,6 +80,10 @@ game's scratch values in destination alpha as a black screen. The log says
 `window: N bits of alpha`; where a driver gives alpha all the same, it is
 set to 1 before each swap.
 
+The thread that mixes the sound runs at Android's audio priority
+(`port/android/host/host_audio_onn_googletv.h`; log: `audio thread N:
+priority -16`): the game's thread waits for the mix at every sound call.
+
 ## How the 32-bit app works
 
 The 64-bit app runs the game as ILP32 AArch64 code. A 32-bit Android cannot
@@ -103,7 +107,7 @@ convention), in an ordinary 32-bit app:
 
 The 32-bit app has a second image of the game, `halo_guest_armv8.elf`
 (`build/android/armv8`): the same sources compiled for ARMv8's 32-bit
-state (`-march=armv8-a -mfpu=neon-fp-armv8 -mtune=cortex-a55`). Most 32-bit
+state (`-march=armv8-a -mfpu=neon-fp-armv8`). Most 32-bit
 Android TV boxes have a 64-bit processor under a 32-bit Android (the Onn 4K
 boxes' Cortex-A55, for example), and there the compiler's code divides with
 the processor's instruction and rounds with VRINT, where ARMv7 code calls a

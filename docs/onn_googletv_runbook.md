@@ -43,6 +43,16 @@ try. Otherwise the failure is real: the main project's release does not
 build in this fork as it is. As for a conflict, ask a Claude Code session to
 "fix the failed build of armeabi-v7a" and give it the run's link.
 
+## 64-bit only code in the main project's build-N
+
+**What it means:** a merge brought conditions that only the main project's
+64-bit Android app meets. The release was built and published; the 32-bit
+app may have the desktop's version of something (more sounds than the box
+can mix, once).
+
+**What to do:** ask a Claude Code session to "look at the 64-bit only code
+issue", then close it.
+
 ## A warning that a workflow of the main project's was disabled
 
 **What it means:** a merge brought a workflow file of the main project's
