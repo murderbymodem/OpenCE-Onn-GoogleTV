@@ -529,6 +529,8 @@ struct audio_binding
 /* the binding whose callback this thread is running, if any */
 static __thread struct audio_binding *calling_back;
 
+#include "host_audio_onn_googletv.h" /* OpenCE Onn GoogleTV's priority for it */
+
 static void *audio_thread(void *context)
 {
 	struct audio_binding *binding = context;
@@ -537,6 +539,7 @@ static void *audio_thread(void *context)
 	int hint_tried_audio = 0;
 	int64_t start;
 
+	onn_googletv_audio_thread_priority();
 	pthread_mutex_lock(&binding->lock);
 	for (;;)
 	{
