@@ -76,7 +76,7 @@ The software mixer can use more channels than the Xbox. Android and the web
 keep smaller pools to go with their smaller sound cache. Actual channels
 share the 256 streams in sound_dsound_xbox.c. A stopped sound releases its
 channel immediately because the mixer captures its fade separately. */
-#if defined(HALO_ARM64_GUEST) || defined(HALO_WEB)
+#if defined(HALO_ANDROID_GUEST) || defined(HALO_WEB)
 #define HALO_PORT_SOUND_VIRTUAL_CHANNELS { 16, 72, 24, 40 } /* ({ 9, 46, 9, 9 }) */
 #define HALO_PORT_SOUND_ACTUAL_CHANNELS { 18, 78, 27, 44 } /* ({ 10, 51, 10, 10 }) */
 #else

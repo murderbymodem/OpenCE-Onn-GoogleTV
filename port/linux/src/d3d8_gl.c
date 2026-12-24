@@ -823,7 +823,7 @@ struct program_entry
 #define FRAGMENT_BUCKETS 1024
 #define PROGRAM_BUCKETS 1024
 
-/* ---------- the program cache on disk (desktop, and the Android app)
+/* ---------- the program cache on disk (desktop, and the 32-bit Android app)
 
 Linking a program is where the drivers do most of their work: on Intel
 graphics on Windows up to 70 ms a program, and a large Custom Edition map
@@ -837,11 +837,11 @@ opening or making a file of its own for each took 3-110 ms (the antivirus's
 look at it), as much as the link it saved. A binary the driver refuses is
 forgotten and the program linked again.
 
-OpenGL ES drivers' binaries are not all to be trusted, so the Android app
-keeps the cache only where the setting's default says so: the 32-bit app,
-whose TV boxes (a Mali GPU) take 50-90 ms to link a program the first time
-an effect is drawn. WebGL has no program binaries. */
-#if !defined(HALO_GLES) || defined(HALO_ANDROID)
+OpenGL ES drivers' binaries are not all to be trusted, so of the OpenGL ES
+builds only the 32-bit Android app has the cache: its TV boxes (a Mali GPU)
+take 50-90 ms to link a program the first time an effect is drawn. (What
+the map preload needs of SDL there: guest_sdl_onn_googletv.c.) */
+#if !defined(HALO_GLES) || defined(HALO_ARM32_GUEST)
 #define HALO_PROGRAM_CACHE 1
 #endif
 
@@ -1219,10 +1219,6 @@ static GLuint program_cache_load(unsigned long long vertex_hash, unsigned long l
 	return program;
 }
 
-/* port: (desktop only, as the main project has it: the Android guests'
-runtimes have no SDL_GlobDirectory, and their programs are loaded from the
-cache as they are first drawn) */
-#ifndef HALO_GLES
 /* port: the cached programs that the lists of two or more maps other than
 this one and the menus have, loaded (program_cache_map_loaded); the number
 loaded */
@@ -1378,12 +1374,6 @@ void program_cache_map_loaded(const char *map_name)
 	platform_log("shader cache: %ld of %s's programs loaded, and %ld that other maps share, in %.0f ms", loaded, name, shared,
 		(double)(SDL_GetPerformanceCounter() - start) * 1000.0 / (double)SDL_GetPerformanceFrequency());
 }
-#else
-void program_cache_map_loaded(const char *map_name)
-{
-	(void)map_name;
-}
-#endif
 
 /* port: no map's list open until the next map loads
 (program_cache_map_loaded), and a new map number, so what is drawn before
@@ -1908,23 +1898,15 @@ static struct
 	/* the textures uploaded, and the most draws and the longest time (ms)
 	of one frame: the averages hide a frame that stalls */
 	unsigned long texture_uploads, texture_upload_bytes;
-	/* the time they took, converted and uploaded, and the most one took (us) */
-	unsigned long texture_upload_us, slowest_texture_upload_us;
 	unsigned long most_draws, slowest_frame;
 	/* (draws counted when this frame began) */
 	unsigned long frame_first_draw;
-	/* programs linked (OpenGL ES; not those loaded from the shader cache),
-	and the time the links took, the most in one, in ms */
-	unsigned long links, link_ms, slowest_link_ms;
 } stats;
 
-void xgpu_statistics_texture_upload(unsigned long bytes, unsigned long microseconds)
+void xgpu_statistics_texture_upload(unsigned long bytes)
 {
 	stats.texture_uploads++;
 	stats.texture_upload_bytes += bytes;
-	stats.texture_upload_us += microseconds;
-	if (microseconds > stats.slowest_texture_upload_us)
-		stats.slowest_texture_upload_us = microseconds;
 }
 
 static D3DDevice *device_pointer(void)
@@ -5085,12 +5067,6 @@ static struct program_entry *program_get(GLuint vertex_shader, GLuint fragment_s
 
 		if (!compiled_vertex || !compiled_fragment)
 			return NULL;
-#ifdef HALO_GLES
-		struct timespec before, after;
-		unsigned long milliseconds;
-
-		clock_gettime(CLOCK_MONOTONIC, &before);
-#endif
 		entry->program = glCreateProgram();
 		glAttachShader(entry->program, compiled_vertex);
 		glAttachShader(entry->program, compiled_fragment);
@@ -5105,14 +5081,6 @@ static struct program_entry *program_get(GLuint vertex_shader, GLuint fragment_s
 			return NULL;
 		}
 		if (!program_finish_link(entry)) return NULL;
-#ifdef HALO_GLES
-		clock_gettime(CLOCK_MONOTONIC, &after);
-		milliseconds = (unsigned long)((after.tv_sec - before.tv_sec) * 1000 + (after.tv_nsec - before.tv_nsec) / 1000000);
-		stats.links++;
-		stats.link_ms += milliseconds;
-		if (milliseconds > stats.slowest_link_ms)
-			stats.slowest_link_ms = milliseconds;
-#endif
 	}
 #else
 	if (!shader_compiled(vertex_shader) || !shader_compiled(fragment_shader))
@@ -10182,14 +10150,6 @@ void WINAPI D3DDevice_Present(CONST RECT *source_rectangle, CONST RECT *destinat
 			stats.target_changes / stats.presents, stats.skipped_no_program, stats.skipped_no_target, stats.skipped_link,
 			stats.mirrored_bytes / stats.presents / 1024, stats.streamed_bytes / stats.presents / 1024,
 			stats.texture_uploads, stats.texture_upload_bytes / 1024, stats.most_draws, stats.slowest_frame);
-#ifdef HALO_GLES
-		if (stats.links)
-			platform_log("frame %lu: in 60 frames, %lu shader programs linked in %lu ms (at most %lu ms one)",
-				device.frame, stats.links, stats.link_ms, stats.slowest_link_ms);
-		if (stats.texture_uploads)
-			platform_log("frame %lu: in 60 frames, textures converted and uploaded in %lu ms (at most %lu ms one)",
-				device.frame, stats.texture_upload_us / 1000, stats.slowest_texture_upload_us / 1000);
-#endif
 		memset(&stats, 0, sizeof(stats));
 #ifdef HALO_PROGRAM_CACHE
 		{

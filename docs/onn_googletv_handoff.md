@@ -427,6 +427,36 @@ gating, the opaque window) and `tools/android_build.py`'s (the two guest
 images, LTO), both woven through the main project's code; and the 32-bit
 port itself, in files the main project seldom edits.
 
+## 2026-12-24: a review for speed (sound channels, shader preload, audio priority)
+
+None of this has been measured on a box yet. To compare, play the same busy
+match on the last release and on this one.
+
+- **Sound channels.** From build-435 to 644 the 32-bit app had the
+  desktop's sound channels (252 at once, not Android's 167): the main
+  project's condition was `HALO_ARM64_GUEST`. Now `HALO_ANDROID_GUEST`, as
+  its neighbours in `halo_port_capacity.h`.
+  `tools/test_onn_googletv_capacity.py` compares the two guests' capacities,
+  and the sync opens an issue for new conditions of that kind.
+- **Shader preload.** The main project's `program_cache_map_loaded` now runs
+  here as it is, over three SDL functions of the fork's
+  (`guest_sdl_onn_googletv.c`). To check: the log's `shader cache: ...
+  programs loaded` line on a map's second game, its milliseconds, and the
+  memory (`dumpsys meminfo`). The cache is compiled into the 32-bit app
+  only, no longer the 64-bit one (where it was off).
+- **Audio priority.** The mixing thread runs at -16
+  (`host_audio_onn_googletv.h`).
+- **Removed.** `-mtune=cortex-a55`, which clang 18 and 22 ignore for 32-bit
+  ARM (the same code, `target-cpu` generic); `-mcpu=cortex-a55` gave no gain
+  in llvm-mca's estimate, and allows instructions ARMv8.0 lacks. And the
+  link and texture upload times of `debug.gpu_stats`, which conflicted in
+  builds 500 and 567: `debug.gl_profile` has the driver's part of both.
+- **Already done by the compiler.** Next steps' hard-float item: with LTO the
+  game's own functions already pass floats in floating-point registers.
+- **Next,** with numbers from `debug.gl_profile` first: persistently mapped
+  stream buffers (`GL_EXT_buffer_storage`) in place of a map and an unmap
+  for each write; the 30 fps limit's clock against the display's refresh.
+
 ## 2026-12-20: build-633, and the third-party cache's key
 
 The 616 release's first build failed: musl.libc.org did not answer, and
