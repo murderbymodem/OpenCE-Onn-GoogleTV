@@ -292,9 +292,7 @@ says it may */
 unsigned long xgpu_texture_lookup_serial(void);
 void xgpu_texture_lookups_changed(void);
 /* (debug.gpu_stats) a texture of this many bytes uploaded to GL (d3d8_gl.c) */
-/* debug.gpu_stats: a texture uploaded, its bytes and the time its
-conversion and upload took, in microseconds */
-void xgpu_statistics_texture_upload(unsigned long bytes, unsigned long microseconds);
+void xgpu_statistics_texture_upload(unsigned long bytes);
 
 /* MCC-owned immutable resources never enter the guest physical texture cache. */
 BOOL xgpu_mcc_texture_get(DWORD const *resource, D3DCOLOR const *palette,
