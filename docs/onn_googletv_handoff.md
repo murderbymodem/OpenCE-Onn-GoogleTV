@@ -427,6 +427,16 @@ gating, the opaque window) and `tools/android_build.py`'s (the two guest
 images, LTO), both woven through the main project's code; and the 32-bit
 port itself, in files the main project seldom edits.
 
+## 2026-12-25: builds 688 and 695
+
+- `d3d8_gl.c` conflicted: the main project moved `STREAM_BUFFER_RING` out of
+  the block the fork's 8 MB vertex buffers were written into. The fork's size
+  is now a block of its own after the main project's, which stays as it is.
+- `map_repository.c` and `port_mods.c` (Community Maps, the mods' pictures)
+  used the C library's files for `HALO_ARM64_GUEST` alone, and SDL's, which
+  the guest does not have, otherwise. Now `HALO_ANDROID_GUEST`.
+- New and off by default: `display.surface_bloom`, `display.kill_feed`.
+
 ## 2026-12-24: a review for speed (sound channels, shader preload, audio priority)
 
 None of this has been measured on a box yet. To compare, play the same busy
