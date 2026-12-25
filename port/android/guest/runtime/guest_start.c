@@ -33,7 +33,7 @@ extern char **__environ;
 
 /* (Mach-O's name for the AArch64 guest, whose assembly is converted:
 tools/android_asm_convert.py; ELF's for the 32-bit ARM guest) */
-#ifdef HALO_ARM64_GUEST
+#ifndef HALO_ARM32_GUEST
 __attribute__((section("__TEXT,__guest_header"), used))
 #else
 __attribute__((section(".guest_header"), used))

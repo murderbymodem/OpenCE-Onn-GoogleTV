@@ -28,8 +28,8 @@ publish from GitHub Actions; the in-app updater installs them.
 - `configure.py --android-abis armeabi-v7a` (or `arm64-v8a,armeabi-v7a`);
   build dirs `build/android/armv7/...`, jniLibs per ABI; Gradle gets
   `-Phalo.abis`. `--android-guest-cflags` adds flags for diagnostic builds.
-- Defines: `HALO_ANDROID_GUEST` (both ABIs, generic guest code),
-  `HALO_ARM64_GUEST` (arm64 only), `HALO_ARM32_GUEST` (armv7 only).
+- Defines: `HALO_ARM64_GUEST` (both ABIs since 2026-12-25; before, the
+  fork's `HALO_ANDROID_GUEST` was), `HALO_ARM32_GUEST` (armeabi-v7a only).
 - Guest musl keeps AArch64's syscall numbers/structures
   (`guest/libc/arch/arm64_32`); the 32-bit host translates them
   (`host/host_syscall.c` `arm_passthrough`, `host/host_guest_syscalls.h`
@@ -76,7 +76,7 @@ publish from GitHub Actions; the in-app updater installs them.
   dips), `display.object_shadows = false`. Every other build keeps upstream's.
   Video settings' V-SYNC / FRAME RATE LIMIT rows still change them.
 - `debug.gpu_stats` now also logs shader link time and texture upload time.
-- Other diagnostic settings added: `debug.gl_refresh_state`,
+- Other diagnostic settings added: `debug.gl_refresh_state` (removed 2026-12-25),
   `debug.halo.render_chip` system property (0-3, try another chip policy).
 
 Remaining costs per busy frame: ~200-350 draws at ~14 us each, ~400
@@ -426,6 +426,23 @@ Left where they are: the renderer's (`d3d8_gl.c`: the shader cache's
 gating, the opaque window) and `tools/android_build.py`'s (the two guest
 images, LTO), both woven through the main project's code; and the 32-bit
 port itself, in files the main project seldom edits.
+
+## 2026-12-25: fewer lines of the main project's changed
+
+- **`HALO_ARM64_GUEST` is defined for the 32-bit guest too.** The main
+  project writes it for "Android's guest", and the fork changed each of those
+  conditions (some 30, in files the main project edits daily) to a macro of
+  its own; new ones broke the build or, as the sound channels, silently gave
+  the 32-bit app the desktop's version. Those lines are the main project's
+  again, and new ones hold here as they come. What is about AArch64 itself
+  excepts `HALO_ARM32_GUEST`: `stack_walk_windows.c`'s frame records,
+  `msvc_crt.c`'s registers, `guest_start.c`'s section. If the 32-bit app
+  alone fails after a merge, look for a new condition of that kind first.
+  The sync's look for 64-bit only code is gone with its reason.
+- `d3d8_gl.c`: the shader cache's start is in the fork's own block, and
+  `debug.gl_refresh_state` (a diagnosis for other boxes' drivers) is gone.
+- `host_gl_clock` is in a file of the fork's; `host_gl.c` is the main
+  project's.
 
 ## 2026-12-25: builds 688 and 695
 

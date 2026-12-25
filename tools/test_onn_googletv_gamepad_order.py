@@ -21,7 +21,7 @@ def order(tmp_path_factory):
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#define HALO_ANDROID_GUEST 1
+#define HALO_ARM64_GUEST 1
 #define PORT_COUNT 4
 typedef unsigned int SDL_JoystickID;
 typedef enum { SDL_GAMEPAD_TYPE_UNKNOWN, SDL_GAMEPAD_TYPE_STANDARD, SDL_GAMEPAD_TYPE_XBOXONE } SDL_GamepadType;

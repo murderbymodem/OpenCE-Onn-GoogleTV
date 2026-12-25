@@ -84,11 +84,6 @@ tear. Elsewhere, vsync. */
 	{ "debug.gl_profile", _config_boolean, "false", "HALO_GL_PROFILE", _environment_set_is_true, _platform_android, \
 		"Every 120 frames, the OpenGL ES functions that took the most time in\n" \
 		"the driver, with their calls and time a frame, in the log (the 32-bit\n" \
-		"ARM app; slower while on)." }, \
-	{ "debug.gl_refresh_state", _config_boolean, "false", "HALO_GL_REFRESH_STATE", _environment_set_is_true, \
-		_platform_android, \
-		"Set every OpenGL value again for each draw, whatever the renderer\n" \
-		"remembers having set: slower, for finding whether a driver and the\n" \
-		"renderer disagree on what is set (black or missing surfaces)." },
+		"ARM app; slower while on)." },
 
 #endif

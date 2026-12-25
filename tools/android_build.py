@@ -84,7 +84,6 @@ GUEST_ABI_FLAGS = [
     # the ILP32 guest's code paths, the OpenGL ES renderer's, and the app's
     # (in the port's sources, each its own macro)
     "-DHALO_ARM64_GUEST=1",
-    "-DHALO_ANDROID_GUEST=1",
     "-DHALO_GLES=1",
     "-DHALO_ANDROID=1",
     # ARMv8.0: nothing the emulator's binary translation or an older
@@ -126,8 +125,11 @@ ARMV7_GUEST_ABI_FLAGS = [
     "-fno-pie",
     "-D__linux__=1",
     "-D__unix__=1",
+    # (HALO_ARM64_GUEST: the main project's name for "Android's guest", which
+    # nearly all of its conditions mean by it, new ones too; the few that are
+    # about AArch64 itself except HALO_ARM32_GUEST)
+    "-DHALO_ARM64_GUEST=1",
     "-DHALO_ARM32_GUEST=1",
-    "-DHALO_ANDROID_GUEST=1",
     "-DHALO_GLES=1",
     "-DHALO_ANDROID=1",
     "-nostdinc",

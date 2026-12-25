@@ -48,7 +48,7 @@ measurement). The desktop builds' cache is 256 MB, half their 512 MB memory
 window (port/linux/src/platform.h), whose pages are backed as they are used.
 Android's window is 128 MB, as the web build's, and its cache the Xbox's. */
 
-#if defined(HALO_ANDROID_GUEST) || defined(HALO_WEB)
+#if defined(HALO_ARM64_GUEST) || defined(HALO_WEB)
 #define HALO_PORT_TEXTURE_CACHE_PAGE_COUNT 0x580 /* (0x580) */
 #else
 #define HALO_PORT_TEXTURE_CACHE_PAGE_COUNT 0x4000 /* (0x580) */
@@ -65,7 +65,7 @@ campaign map's dialogue and music did, "SOUND CACHE BLOWN" in debug.txt).
 The desktop builds' cache is 16 MB; Android's and the web build's windows keep
 the Xbox's. */
 
-#if defined(HALO_ANDROID_GUEST) || defined(HALO_WEB)
+#if defined(HALO_ARM64_GUEST) || defined(HALO_WEB)
 #define HALO_PORT_SOUND_CACHE_SIZE 0x400000 /* (0x400000) */
 #else
 #define HALO_PORT_SOUND_CACHE_SIZE 0x1000000 /* (0x400000) */
@@ -76,7 +76,7 @@ The software mixer can use more channels than the Xbox. Android and the web
 keep smaller pools to go with their smaller sound cache. Actual channels
 share the 256 streams in sound_dsound_xbox.c. A stopped sound releases its
 channel immediately because the mixer captures its fade separately. */
-#if defined(HALO_ANDROID_GUEST) || defined(HALO_WEB)
+#if defined(HALO_ARM64_GUEST) || defined(HALO_WEB)
 #define HALO_PORT_SOUND_VIRTUAL_CHANNELS { 16, 72, 24, 40 } /* ({ 9, 46, 9, 9 }) */
 #define HALO_PORT_SOUND_ACTUAL_CHANNELS { 18, 78, 27, 44 } /* ({ 10, 51, 10, 10 }) */
 #else
@@ -96,7 +96,7 @@ outside the game state, and nothing of them reaches the network, so
 machines with other limits still play the same game. Android's and the web
 build's keep the Xbox's. (The transparent geometry groups: below.) */
 
-#if defined(HALO_ANDROID_GUEST) || defined(HALO_WEB)
+#if defined(HALO_ARM64_GUEST) || defined(HALO_WEB)
 #define HALO_PORT_MAXIMUM_RENDERED_PARTICLE_GROUPS 512 /* (512) */
 #define HALO_PORT_MAXIMUM_RENDERED_LIGHTS 128 /* (128) */
 #else
