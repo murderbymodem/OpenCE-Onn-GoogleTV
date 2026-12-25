@@ -18,7 +18,7 @@ is a copy of public metadata, never an authority for installing maps.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifndef HALO_ANDROID_GUEST
+#ifndef HALO_ARM64_GUEST
 #include <SDL3/SDL.h>
 #endif
 
@@ -306,7 +306,7 @@ static int cache_write(char const *path, unsigned char const *digest, char const
 		return 0;
 	done = fwrite(digest, 1, 32, file) == 32 && fwrite(text, 1, size, file) == size;
 	done = fclose(file) == 0 && done;
-#ifdef HALO_ANDROID_GUEST
+#ifdef HALO_ARM64_GUEST
 	done = done && !rename(temporary, path);
 #else
 	done = done && SDL_RenamePath(temporary, path);

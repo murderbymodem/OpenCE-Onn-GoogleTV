@@ -16,7 +16,7 @@ stick now come before those without; recognised ones come first as before,
 and the order among each kind is Android's.
 */
 
-#ifdef HALO_ANDROID_GUEST
+#ifdef HALO_ARM64_GUEST
 
 #define ONN_GOOGLETV_GAMEPAD_ORDER
 
