@@ -221,7 +221,6 @@ jobs:
           solved "The sync merged the main project's $release into $BRANCH."
           echo "merged $release ($count commits)"
           echo "merged=true" >> "$GITHUB_OUTPUT"
-          echo "release=$release" >> "$GITHUB_OUTPUT"
 
       # (a push with GitHub's own token starts no workflow; one with the sync
       # token starts the build itself, unless the merge changed only .md
@@ -233,35 +232,6 @@ jobs:
         run: |
           if [ "$PUSHED_WITH_SYNC_TOKEN" != "true" ] || ! git diff --name-only HEAD^1 HEAD | grep -qv '\.md$'; then
             gh workflow run onn-googletv.yml --ref "$BRANCH"
-          fi
-
-      # code the merge brought for the 64-bit Android guest alone
-      # (HALO_ARM64_GUEST), which the 32-bit app silently does without: the
-      # desktop's sound channels came with one such condition. An issue lists
-      # it; the merge is built all the same
-      - name: Look for 64-bit only code
-        if: ${{ steps.merge.outputs.merged == 'true' }}
-        continue-on-error: true
-        env:
-          RELEASE: ${{ steps.merge.outputs.release }}
-        run: |
-          # (the file of each added line, and the line)
-          git diff -U0 HEAD^1 HEAD -- '*.c' '*.h' '*.inl' |
-            awk '/^\+\+\+ / { file = substr($0, 7); next }
-              /^\+.*HALO_ARM64_GUEST/ && !/HALO_ARM32_GUEST|HALO_ANDROID_GUEST|Mach-O/ { print file ": " substr($0, 2) }' > gates.txt
-          if [ ! -s gates.txt ]; then
-            echo "none in $RELEASE"
-            exit 0
-          fi
-          echo "::warning title=64-bit only code in $RELEASE::$(wc -l < gates.txt) new conditions on HALO_ARM64_GUEST"
-          cat gates.txt
-          if [ "$(gh api "repos/$GH_REPO" --jq .has_issues)" = "true" ]; then
-            {
-              printf 'The main project'"'"'s %s has new conditions for its 64-bit Android guest (HALO_ARM64_GUEST), which the 32-bit app does not meet. The release is built all the same.\n\nWhere one is for Android rather than for 64-bit code, make it HALO_ANDROID_GUEST; then close this issue.\n\n```\n' "$RELEASE"
-              head -c 20000 gates.txt
-              printf '```\n'
-            } > gates.md
-            gh issue create --title "64-bit only code in the main project's $RELEASE" --body-file gates.md
           fi
 
       # a workflow of the main project's that came with a merge (a new one, or

@@ -842,7 +842,7 @@ struct program_entry
 #define FRAGMENT_BUCKETS 1024
 #define PROGRAM_BUCKETS 1024
 
-/* ---------- the program cache on disk (desktop, and the 32-bit Android app)
+/* ---------- the program cache on disk (desktop)
 
 Linking a program is where the drivers do most of their work: on Intel
 graphics on Windows up to 70 ms a program, and a large Custom Edition map
@@ -854,12 +854,13 @@ run or another, it is loaded from that instead of linked, in under 2 ms
 (display.shader_cache). The binaries share one file, opened once: on Windows
 opening or making a file of its own for each took 3-110 ms (the antivirus's
 look at it), as much as the link it saved. A binary the driver refuses is
-forgotten and the program linked again.
+forgotten and the program linked again. OpenGL ES keeps its programs to
+itself: its drivers' binaries are not all to be trusted. */
 
-OpenGL ES drivers' binaries are not all to be trusted, so of the OpenGL ES
-builds only the 32-bit Android app has the cache: its TV boxes (a Mali GPU)
-take 50-90 ms to link a program the first time an effect is drawn. (What
-the map preload needs of SDL there: guest_sdl_onn_googletv.c.) */
+/* OpenCE Onn GoogleTV: of the OpenGL ES builds the 32-bit Android app has the
+cache too: its TV boxes (a Mali GPU) take 50-90 ms to link a program the first
+time an effect is drawn. (What the map preload needs of SDL there:
+guest_sdl_onn_googletv.c.) */
 #if !defined(HALO_GLES) || defined(HALO_ARM32_GUEST)
 #define HALO_PROGRAM_CACHE 1
 #endif
@@ -3649,14 +3650,11 @@ static BOOL gl_initialize(void)
 	debug_settings.statistics = config_boolean("debug.gpu_stats");
 #ifdef HALO_ARM32_GUEST
 	guest_gl_profile_on = config_boolean("debug.gl_profile");
-#endif
-#ifndef HALO_GLES
-	modern_shadows_set_renderer((const char *)glGetString(GL_VENDOR), (const char *)glGetString(GL_RENDERER));
-#endif
-#ifdef HALO_PROGRAM_CACHE
 	program_cache_initialize();
 #endif
 #ifndef HALO_GLES
+	modern_shadows_set_renderer((const char *)glGetString(GL_VENDOR), (const char *)glGetString(GL_RENDERER));
+	program_cache_initialize();
 	frame_pacing.limit = config_integer("display.frames_in_flight");
 	if (frame_pacing.limit < 0)
 		frame_pacing.limit = 0;
@@ -6697,19 +6695,6 @@ static struct program_entry *prepare_draw(BOOL immediate)
 		stats.skipped_no_program++;
 		return NULL;
 	}
-#ifdef HALO_ANDROID
-	/* debug.gl_refresh_state: every GL value set again for each draw, as
-	if the shadows had been lost, for finding whether a driver's state and
-	the shadows disagree */
-	{
-		static int refresh = -1;
-
-		if (refresh < 0)
-			refresh = config_boolean("debug.gl_refresh_state") != 0;
-		if (refresh)
-			xgpu_gl_state_invalidate();
-	}
-#endif
 	{
 		const char *skip = debug_settings.skip_vertex_shaders;
 

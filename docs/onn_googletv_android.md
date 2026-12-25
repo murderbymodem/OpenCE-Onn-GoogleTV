@@ -22,9 +22,8 @@ Its defines, beside the main project's (`AGENTS.md`, "Defines"):
 
 | Define | Set by | Meaning |
 | --- | --- | --- |
-| `HALO_ANDROID_GUEST` | Android (both ABIs) | The guest: its C library, its SDL bridge, its memory window |
-| `HALO_ARM64_GUEST` | Android, arm64-v8a | The guest's ABI (ILP32 AArch64, compiled through Mach-O) |
-| `HALO_ARM32_GUEST` | Android, armeabi-v7a | The guest's ABI (32-bit ARM, ELF) |
+| `HALO_ARM64_GUEST` | Android (both ABIs) | The guest: its C library, its SDL bridge, its memory window (the main project's name, from when its only guest was the 64-bit one) |
+| `HALO_ARM32_GUEST` | Android, armeabi-v7a | The guest is 32-bit ARM (ELF), not AArch64 (Mach-O): what is about AArch64 itself excepts it |
 
 Its own test: `python -m pytest -q tools/test_host_alignment.py`, the fixups
 of the guest's unaligned accesses (the workflow runs it in every build).
@@ -44,7 +43,6 @@ have other defaults, or are its own:
 | `input.quick_turn_rate` | `400.0` (elsewhere `0.0`, off) | Degrees a second the view turns while a gamepad's turn button (a back paddle) is held: what the look stick held over does at a high sensitivity, so that its own sensitivity can stay low for aiming. 720 at most; `0` turns the buttons off. The stun and the aim's magnetism slow it as they slow the stick's; it is the player's own input, as a mouse's turn is. |
 | `input.quick_turn_left`, `input.quick_turn_right` | `""` | The buttons that turn, separated by commas: `paddle1` to `paddle4` (SDL's: the right and left upper paddles, then the lower), `misc1`, or `buttonN`, the gamepad's Nth button as its driver numbers them. Empty: SDL's paddles, and in the Android app Android's BUTTON_Z (left, `button18`) and BUTTON_C (right, `button17`), which the 8BitDo Ultimate 2 sends for its paddles over Bluetooth. With the turn on, the log names each unnamed button the first time it is pressed (`gamepad: button17 pressed`). |
 | `debug.gl_profile` | `false` | `true`: every 120 frames the log has the OpenGL ES functions that took the most time in the driver, with their calls and time a frame, and the app's own GL helpers and the buffer swap. For finding where a frame's CPU time goes, which a profiler cannot name in drivers without symbols. |
-| `debug.gl_refresh_state` | `false` | `true`: every OpenGL value is set again for each draw, whatever the renderer remembers having set. For finding whether a driver and the renderer disagree on what is set (black or missing surfaces). |
 | `debug.sample_seconds` | `0` | As in the main project (a hang's sampler), and a fraction of a second (`0.02`, a hundredth at least) makes it a profile with each sample's callers, which simpleperf cannot give of the 32-bit guest: record `adb logcat -s halo` to a file while playing, and count the functions of the `sample tid` lines' addresses (the first is where the thread was, the rest its callers, innermost first; "same N" repeats a thread's last sample). |
 
 Players' gamepads (`port/linux/src/xinput_order_onn_googletv.h`, tested by
@@ -102,8 +100,8 @@ convention), in an ordinary 32-bit app:
 - its import stubs (`tools/android_imports.py --arch arm`) load the host's
   function from the same 8-byte table entries, and enter it with `ldr pc`,
   which goes to Thumb or ARM code as the address says;
-- `HALO_ARM32_GUEST` and `HALO_ANDROID_GUEST` are defined for it, not
-  `HALO_ARM64_GUEST`.
+- `HALO_ARM32_GUEST` is defined for it, beside the main project's
+  `HALO_ARM64_GUEST`, which means Android's guest.
 
 The 32-bit app has a second image of the game, `halo_guest_armv8.elf`
 (`build/android/armv8`): the same sources compiled for ARMv8's 32-bit
