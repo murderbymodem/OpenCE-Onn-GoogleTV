@@ -427,7 +427,7 @@ gating, the opaque window) and `tools/android_build.py`'s (the two guest
 images, LTO), both woven through the main project's code; and the 32-bit
 port itself, in files the main project seldom edits.
 
-## 2026-12-25: build-688
+## 2026-12-25: builds 688 and 695
 
 - `d3d8_gl.c` conflicted: the main project moved `STREAM_BUFFER_RING` out of
   the block the fork's 8 MB vertex buffers were written into. The fork's size
